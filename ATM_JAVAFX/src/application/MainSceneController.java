@@ -26,6 +26,8 @@ import javafx.scene.control.TextField;
 public class MainSceneController {
 	Lecteur lecteur =new Lecteur();
 	int conteur=3;
+	//la carte garde le solde sur 2 octets signes
+	private static final int SOLDE_MAX=32767;
 	public MainSceneController() {
 		lecteur.connecter();
         lecteur.MiseTension();
@@ -417,18 +419,19 @@ public class MainSceneController {
 			boolean test=lecteur.entrePin(entreStr);
 			if(test) {
 				entreStr="";
+				conteur=3;
 				restart();
 				enterpinVide.setVisible(false);
 				menu.setVisible(true);		
 			}
 			else {
 				conteur--;
-				if(conteur==0) {
+				//la carte reste bloquee apres 3 essais
+				if(conteur<=0) {
 					showErrorDialog("Invalid PIN", "You have exceeded the maximum number of attempts.\nThe card will be retained by the reader.");
 					restart();
 					enterpinVide.setVisible(false);
 					accessDenied.setVisible(true);
-					conteur=3;	
 				}
 				else {
 					showErrorDialog("Incorrect PIN.", "You can try "+conteur+" more time(s).");
@@ -607,8 +610,13 @@ public class MainSceneController {
 		String montantStr=montantdepose.getText(); 
 		if(isInteger(montantStr)) {
 			int montant = Integer.parseInt(montantStr);
-			lecteur.depot(montant);
-			showInfoDialog("Transaction Successful", "Your deposit has been completed successfully.");
+			if(montant<=0 || montant>SOLDE_MAX-lecteur.interroger()) {
+				showErrorDialog("Invalid Amount", "The amount must be positive and the balance cannot exceed "+SOLDE_MAX+" DT.");
+			}
+			else {
+				lecteur.depot(montant);
+				showInfoDialog("Transaction Successful", "Your deposit has been completed successfully.");
+			}
 			montantdepose.setText(""); 
 		}
 		else {
@@ -672,9 +680,13 @@ public class MainSceneController {
 		if(isInteger(montantStr)) {
 			int montant = Integer.parseInt(montantStr);
 			int solde=lecteur.interroger();
-			if(solde>=montant) {
+			if(montant<=0) {
+				showErrorDialog("Invalid Amount", "The amount must be positive.");
+				montantretire.setText(""); 
+			}
+			else if(solde>=montant) {
 				lecteur.retrait(montant);
-				showInfoDialog("Transaction Successful", "Your deposit has been completed successfully.");
+				showInfoDialog("Transaction Successful", "Your withdrawal has been completed successfully.");
 				montantretire.setText(""); 
 			}
 			else {
@@ -683,7 +695,7 @@ public class MainSceneController {
 			}
 		}
 		else {
-			montantdepose.setText(""); 
+			montantretire.setText(""); 
 			showErrorDialog("Invalid Amount", "Please check the entered amount and try again.");
 		}		
 	}
