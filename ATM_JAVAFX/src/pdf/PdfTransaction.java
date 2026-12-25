@@ -11,7 +11,7 @@ import com.itextpdf.layout.properties.UnitValue;
 
 import packageLecteur.Lecteur;
 
-//ecrit l'historique des transactions dans transactions.pdf
+/** Writes the transaction history to transactions.pdf. */
 public class PdfTransaction {
 	private static final String FICHIER = "transactions.pdf";
 

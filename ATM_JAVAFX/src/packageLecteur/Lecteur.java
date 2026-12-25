@@ -2,15 +2,13 @@ package packageLecteur;
 
 import com.sun.javacard.apduio.CadT1Client;
 import com.sun.javacard.apduio.CadTransportException;
-import java.util.Arrays;
-import java.util.Scanner;
 import com.sun.javacard.apduio.Apdu;
 import java.net.Socket;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 
+/** Card reader: builds the APDU commands, sends them to the card and reads the answers. */
 public class Lecteur {
     private static final byte CLA_MONAPPLET = (byte) 0xB0;
     private static final byte INS_DEPOSER = 0x01;
@@ -203,29 +201,6 @@ public class Lecteur {
         return true;
     }
 
-    public void affiche() {
-        Apdu apdu = new Apdu();
-        apdu.command[Apdu.CLA] = CLA_MONAPPLET;
-        apdu.command[Apdu.P1] = 0x00;
-        apdu.command[Apdu.P2] = 0x00;
-        apdu.setLe(0x7f);
-        apdu.setLc(0);
-        apdu.command[Apdu.INS] = INS_CONSULTER_HIS;
-
-        try {
-            cad.exchangeApdu(apdu);
-        } catch (IOException | CadTransportException e) {
-            e.printStackTrace();
-        }
-        if (apdu.getStatus() != 0x9000) {
-            System.out.println("erreur ");
-        } else {
-            for (int i = 0; i < apdu.dataOut.length; i++) {
-                System.out.println(apdu.dataOut[i]);
-            }
-        }
-    }
-    
     public class Transaction {
         String type;
         int montant;

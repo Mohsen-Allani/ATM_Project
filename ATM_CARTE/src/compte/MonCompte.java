@@ -7,8 +7,7 @@ import javacard.framework.ISO7816;
 
 import javacard.framework.*;
 
-//byte 1 octet
-//short 2 octets
+/** Bank card applet: stores the PIN, the balance and the last 10 transactions. */
 public class MonCompte extends Applet {
 	
     private static final byte CLA_MONAPPLET = (byte) 0xB0;

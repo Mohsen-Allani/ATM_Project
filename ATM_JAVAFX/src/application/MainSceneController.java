@@ -17,12 +17,12 @@ import packageLecteur.Lecteur;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
-import javafx.scene.text.Text;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
+/** Controls every ATM screen and sends the user's actions to the card reader. */
 public class MainSceneController {
 	Lecteur lecteur =new Lecteur();
 	int conteur=3;
@@ -759,7 +759,6 @@ public class MainSceneController {
 			docu.transaction(his);
 			showInfoDialog("PDF Created Successfully", "The PDF containing the transactions has been created successfully.");
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}
