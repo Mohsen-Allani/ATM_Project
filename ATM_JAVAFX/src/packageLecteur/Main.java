@@ -31,11 +31,10 @@ public class Main {
         System.out.println("interroger apres retrait");
         System.out.println(lecteur.interroger());
 
-        String[] his = lecteur.historique();
-        int i = 0;
-        while (his[i] != null) {
-            System.out.println(his[i]);
-            i++;
+        for (Lecteur.Transaction t : lecteur.historique()) {
+            if (t != null) {
+                System.out.println(t.getid() + " " + t.getType() + " " + t.getmontant());
+            }
         }
         lecteur.HorsTension();
     }
