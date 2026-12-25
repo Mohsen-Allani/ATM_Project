@@ -8,11 +8,10 @@ import javafx.stage.Stage;
 
 /** Starts the application and opens the ATM window. */
 public class Main extends Application {
-	
+
     @Override
     public void start(Stage primaryStage) {
         try {
-        	
             // Load the FXML file
             FXMLLoader loader = new FXMLLoader(getClass().getResource("MainScene.fxml"));
             Parent root = loader.load();
@@ -24,10 +23,10 @@ public class Main extends Application {
             primaryStage.setTitle("ATM SIMULATOR");
             primaryStage.setScene(scene);
 
-            // Make the application adaptable to full-screen
-            primaryStage.setMaximized(false); // Start maximized
-            primaryStage.setFullScreenExitHint(""); // Optional: disable the exit hint for full-screen
-            primaryStage.setFullScreen(false); // Enable full-screen mode
+            // Open as a normal, resizable window
+            primaryStage.setMaximized(false);
+            primaryStage.setFullScreenExitHint("");
+            primaryStage.setFullScreen(false);
             primaryStage.setResizable(true);
             
             // Show the Stage

@@ -1,56 +1,55 @@
-package compte;
+package account;
 
 import javacard.framework.APDU;
 import javacard.framework.Applet;
-import javacard.framework.ISOException;
 import javacard.framework.ISO7816;
-
-import javacard.framework.*;
+import javacard.framework.ISOException;
+import javacard.framework.OwnerPIN;
+import javacard.framework.Util;
 
 /** Bank card applet: stores the PIN, the balance and the last 10 transactions. */
-public class MonCompte extends Applet {
+public class MyAccount extends Applet {
 	
-    private static final byte CLA_MONAPPLET = (byte) 0xB0;
-    private static final byte INS_DEPOSER = 0x01;
-    private static final byte INS_RETIRER = 0x02;
-    private static final byte INS_CONSULTER_SOLDE = 0x03;
-    private static final byte INS_VERIFIER_PIN = 0x04;
-    private static final byte INS_CHANGER_PIN = 0x05;
-    private static final byte INS_CONSULTER_HIS = 0x06;
+    private static final byte CLA_ACCOUNT = (byte) 0xB0;
+    private static final byte INS_DEPOSIT = 0x01;
+    private static final byte INS_WITHDRAW = 0x02;
+    private static final byte INS_GET_BALANCE = 0x03;
+    private static final byte INS_VERIFY_PIN = 0x04;
+    private static final byte INS_CHANGE_PIN = 0x05;
+    private static final byte INS_GET_HISTORY = 0x06;
     private static final byte MAX_PIN_TRIES = 3;
     
     private static final short SW_PIN_VERIFICATION_REQUIRED = 0x6300;
     private OwnerPIN pin;
-    private short solde;
-    private static final short MAX_HISTORY_SIZE = 10;  // Taille maximale de l'historique
-    private Transaction[] historique;  // Tableau pour stocker les transactions
+    private short balance;
+    private static final short MAX_HISTORY_SIZE = 10;
+    private Transaction[] history;
     private short historyIndex; 
     
     private static class Transaction {
         byte[] type;
-        short montant;
-        short ID;
+        short amount;
+        short id;
 
-        private static short conteurID = 0;
-        public Transaction(byte[] type, short montant) {
+        private static short lastId = 0;
+        public Transaction(byte[] type, short amount) {
             this.type = type;
-            this.montant = montant;
-            this.ID = ++conteurID; 
+            this.amount = amount;
+            this.id = ++lastId; 
         }
     }
 
-    private MonCompte() {
+    private MyAccount() {
         pin = new OwnerPIN(MAX_PIN_TRIES, (byte) 4);
-        pin.update(new byte[]{0,0,0,0}, (short) 0, (byte) 4); // on va mettre le pin par defaut 0000 
-        //mais on va creer une methode pour changer le code pin
-        solde = 0;
-        historique = new Transaction[MAX_HISTORY_SIZE];
+        pin.update(new byte[]{0,0,0,0}, (short) 0, (byte) 4); // default PIN: 0000
+        balance = 0;
+        history = new Transaction[MAX_HISTORY_SIZE];
         historyIndex = 0;
         register();
     }
 
     public static void install(byte bArray[], short bOffset, byte bLength) throws ISOException {
-        new MonCompte();
+        new MyAccount();
     }
 
     public void process(APDU apdu) throws ISOException {
@@ -58,34 +57,34 @@ public class MonCompte extends Applet {
 
         if (selectingApplet()) return;
 
-        if (buffer[ISO7816.OFFSET_CLA] != CLA_MONAPPLET) {
+        if (buffer[ISO7816.OFFSET_CLA] != CLA_ACCOUNT) {
             ISOException.throwIt(ISO7816.SW_CLA_NOT_SUPPORTED);
         }
         
-        //si le pin n'est pas encore valider et l'utilisateur esseye de faire autre chose que verifier le pin alors il tombe dans une exception 
-        if (!pin.isValidated() && buffer[ISO7816.OFFSET_INS] != INS_VERIFIER_PIN) {
+        // every other command is refused until the PIN is verified
+        if (!pin.isValidated() && buffer[ISO7816.OFFSET_INS] != INS_VERIFY_PIN) {
             ISOException.throwIt(SW_PIN_VERIFICATION_REQUIRED);
         }
 
         switch (buffer[ISO7816.OFFSET_INS]) {
-            case INS_VERIFIER_PIN:
+            case INS_VERIFY_PIN:
                 verifyPin(apdu);
                 
                 break;
-            case INS_DEPOSER:
-                deposer(apdu);
+            case INS_DEPOSIT:
+                deposit(apdu);
                 break;
-            case INS_RETIRER:
-                retirer(apdu);
+            case INS_WITHDRAW:
+                withdraw(apdu);
                 break;
-            case INS_CONSULTER_SOLDE:
-                consulterSolde(apdu);
+            case INS_GET_BALANCE:
+                getBalance(apdu);
                 break;
-            case INS_CHANGER_PIN:
-            	changerPin(apdu);
+            case INS_CHANGE_PIN:
+            	changePin(apdu);
                 break;
-            case INS_CONSULTER_HIS:
-            	consulterHistorique(apdu);
+            case INS_GET_HISTORY:
+            	getHistory(apdu);
                 break;
             default:
                 ISOException.throwIt(ISO7816.SW_INS_NOT_SUPPORTED);
@@ -99,39 +98,39 @@ public class MonCompte extends Applet {
         if (pin.check(buffer, ISO7816.OFFSET_CDATA, pinLength)) {
             return;
         }
-        // la verification de MAX_PIN_TRIES est fait automatiquemnet par OwnerPIN
+        // OwnerPIN counts the attempts and blocks the PIN after MAX_PIN_TRIES
         ISOException.throwIt(ISO7816.SW_WRONG_DATA);
     }
     
-    private void deposer(APDU apdu) {
+    private void deposit(APDU apdu) {
         byte[] buffer = apdu.getBuffer();
         apdu.setIncomingAndReceive();
-        short montant = Util.getShort(buffer, ISO7816.OFFSET_CDATA);       
-        short somme = (short)(solde + montant);
-        solde = somme;
-        ajouterTransaction(new byte[] {'D', 'e', 'p', 'o', 't'}, montant);
+        short amount = Util.getShort(buffer, ISO7816.OFFSET_CDATA);       
+        short sum = (short)(balance + amount);
+        balance = sum;
+        addTransaction(new byte[] {'D', 'e', 'p', 'o', 's', 'i', 't'}, amount);
         
         apdu.setOutgoing();
         apdu.setOutgoingLength((short) 0); 
         ISOException.throwIt(ISO7816.SW_NO_ERROR);
     }
     
-    private void retirer(APDU apdu) {
+    private void withdraw(APDU apdu) {
         byte[] buffer = apdu.getBuffer();
         short dataLength = apdu.setIncomingAndReceive();
         if (dataLength != 2) {
             ISOException.throwIt((short) 0x6F01); 
         }
-        short montant = Util.getShort(buffer, ISO7816.OFFSET_CDATA);
-        if (montant < 0) {
+        short amount = Util.getShort(buffer, ISO7816.OFFSET_CDATA);
+        if (amount < 0) {
             ISOException.throwIt((short) 0x6F02);
         }
 
-        if (montant > solde) {
+        if (amount > balance) {
             ISOException.throwIt((short) 0x6F03); 
         }
-        solde -= montant;
-        ajouterTransaction(new byte[] { 'R', 'e', 't', 'r', 'a', 'i', 't' }, montant);
+        balance -= amount;
+        addTransaction(new byte[] {'W', 'i', 't', 'h', 'd', 'r', 'a', 'w'}, amount);
         
         apdu.setOutgoing();
         apdu.setOutgoingLength((short) 0); 
@@ -139,16 +138,15 @@ public class MonCompte extends Applet {
     }
 
 
-    private void consulterSolde(APDU apdu) {
+    private void getBalance(APDU apdu) {
         byte[] buffer = apdu.getBuffer();
-        //puisque la valeur des solde est divier sur 2 octet 
-        buffer[0] = (byte) (solde >> 8); 
-        buffer[1] = (byte) (solde & 0xFF); 
+        // the balance is sent on 2 bytes, the reader puts them back together
+        buffer[0] = (byte) (balance >> 8); 
+        buffer[1] = (byte) (balance & 0xFF); 
         apdu.setOutgoingAndSend((short) 0, (short) 2);
-        //le lecteur va reconstruire la valeur 
     }
     
-    private void changerPin(APDU apdu) {
+    private void changePin(APDU apdu) {
         byte[] buffer = apdu.getBuffer();
         if (!pin.isValidated()) {
             ISOException.throwIt(SW_PIN_VERIFICATION_REQUIRED);
@@ -167,26 +165,26 @@ public class MonCompte extends Applet {
         apdu.sendBytes((short) 0, (short) 1);
         
     }
-    private void ajouterTransaction(byte[] type, short montant) {
+    private void addTransaction(byte[] type, short amount) {
         if (historyIndex < MAX_HISTORY_SIZE) {
-            historique[historyIndex] = new Transaction(type, montant);
+            history[historyIndex] = new Transaction(type, amount);
             historyIndex++;
         } else {
             for (short i = 1; i < MAX_HISTORY_SIZE; i++) {
-            	historique[(short)(i - 1)] = historique[(short)i];
+            	history[(short)(i - 1)] = history[(short)i];
             }
-            historique[MAX_HISTORY_SIZE - 1] = new Transaction(type, montant);
+            history[MAX_HISTORY_SIZE - 1] = new Transaction(type, amount);
         }
     }
-    private void consulterHistorique(APDU apdu) {
+    private void getHistory(APDU apdu) {
         byte[] buffer = apdu.getBuffer();
         short totalLength = 0;
 
         for (short i = 0; i < historyIndex; i++) {
-            Transaction t = historique[i];
-            totalLength += 2; //ID (short)
+            Transaction t = history[i];
+            totalLength += 2; // id (short)
             totalLength += t.type.length; // type
-            totalLength += 2; // montant (short)
+            totalLength += 2; // amount (short)
         }
         
         apdu.setOutgoing();
@@ -194,14 +192,14 @@ public class MonCompte extends Applet {
         
         short offset = 0; 
         for (short i = 0; i < historyIndex; i++) {
-            Transaction t = historique[i];            
-            buffer[offset] = (byte) (t.ID >> 8); 
-            buffer[(short) (offset + 1)] = (byte) (t.ID & 0xFF); 
+            Transaction t = history[i];            
+            buffer[offset] = (byte) (t.id >> 8); 
+            buffer[(short) (offset + 1)] = (byte) (t.id & 0xFF); 
             offset += 2;
             Util.arrayCopyNonAtomic(t.type, (short) 0, buffer, offset, (short) t.type.length);
             offset += t.type.length;
-            buffer[offset] = (byte) (t.montant >> 8); 
-            buffer[(short) (offset + 1)] = (byte) (t.montant & 0xFF); 
+            buffer[offset] = (byte) (t.amount >> 8); 
+            buffer[(short) (offset + 1)] = (byte) (t.amount & 0xFF); 
             offset += 2;
         }       
         apdu.sendBytes((short) 0, totalLength);

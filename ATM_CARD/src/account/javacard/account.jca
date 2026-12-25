@@ -1,7 +1,7 @@
 // converted by version 1.3
-// on Fri Dec 13 19:36:29 CET 2024
+// on Sat Dec 26 00:51:10 CET 2026
 
-.package compte {
+.package account {
 	.aid 0x1:0x2:0x3:0x4:0x5:0x6:0x7:0x8:0x9:0x0;
 	.version 1.0;
 
@@ -11,34 +11,34 @@
 	}
 
 	.applet {
-		0x1:0x2:0x3:0x4:0x5:0x6:0x7:0x8:0x9:0x0:0x0 MonCompte;
+		0x1:0x2:0x3:0x4:0x5:0x6:0x7:0x8:0x9:0x0:0x0 MyAccount;
 	}
 
 	.constantPool {
 		// 0
-		instanceFieldRef byte[] MonCompte$Transaction/type;
+		instanceFieldRef byte[] MyAccount$Transaction/type;
 		// 1
-		instanceFieldRef short MonCompte$Transaction/montant;
+		instanceFieldRef short MyAccount$Transaction/amount;
 		// 2
-		instanceFieldRef short MonCompte$Transaction/ID;
+		instanceFieldRef short MyAccount$Transaction/id;
 		// 3
-		instanceFieldRef 1.9 MonCompte/pin;
+		instanceFieldRef 1.9 MyAccount/pin;
 		// 4
-		instanceFieldRef short MonCompte/solde;
+		instanceFieldRef short MyAccount/balance;
 		// 5
-		instanceFieldRef MonCompte$Transaction[] MonCompte/historique;
+		instanceFieldRef MyAccount$Transaction[] MyAccount/history;
 		// 6
-		instanceFieldRef short MonCompte/historyIndex;
+		instanceFieldRef short MyAccount/historyIndex;
 		// 7
 		staticMethodRef 1.9.0(BB)V;		// javacard/framework/OwnerPIN.<init>(BB)V
 		// 8
-		staticFieldRef short MonCompte$Transaction/conteurID;
+		staticFieldRef short MyAccount$Transaction/lastId;
 		// 9
 		virtualMethodRef 1.9.8([BSB)V;		// update([BSB)V
 		// 10
 		staticMethodRef 0.0.0()V;		// java/lang/Object.<init>()V
 		// 11
-		classRef MonCompte$Transaction;
+		classRef MyAccount$Transaction;
 		// 12
 		staticMethodRef 1.3.0()V;		// javacard/framework/Applet.<init>()V
 		// 13
@@ -46,9 +46,9 @@
 		// 14
 		virtualMethodRef 1.3.1()V;		// register()V
 		// 15
-		classRef MonCompte;
+		classRef MyAccount;
 		// 16
-		staticMethodRef MonCompte/<init>()V;
+		staticMethodRef MyAccount/<init>()V;
 		// 17
 		virtualMethodRef 1.10.1()[B;		// getBuffer()[B
 		// 18
@@ -58,27 +58,27 @@
 		// 20
 		virtualMethodRef 1.9.4()Z;		// isValidated()Z
 		// 21
-		staticMethodRef MonCompte/verifyPin(Ljavacard/framework/APDU;)V;
+		staticMethodRef MyAccount/verifyPin(Ljavacard/framework/APDU;)V;
 			.descriptor	Ljavacard/framework/APDU;	1.10;
 
 		// 22
-		staticMethodRef MonCompte/deposer(Ljavacard/framework/APDU;)V;
+		staticMethodRef MyAccount/deposit(Ljavacard/framework/APDU;)V;
 			.descriptor	Ljavacard/framework/APDU;	1.10;
 
 		// 23
-		staticMethodRef MonCompte/retirer(Ljavacard/framework/APDU;)V;
+		staticMethodRef MyAccount/withdraw(Ljavacard/framework/APDU;)V;
 			.descriptor	Ljavacard/framework/APDU;	1.10;
 
 		// 24
-		staticMethodRef MonCompte/consulterSolde(Ljavacard/framework/APDU;)V;
+		staticMethodRef MyAccount/getBalance(Ljavacard/framework/APDU;)V;
 			.descriptor	Ljavacard/framework/APDU;	1.10;
 
 		// 25
-		staticMethodRef MonCompte/changerPin(Ljavacard/framework/APDU;)V;
+		staticMethodRef MyAccount/changePin(Ljavacard/framework/APDU;)V;
 			.descriptor	Ljavacard/framework/APDU;	1.10;
 
 		// 26
-		staticMethodRef MonCompte/consulterHistorique(Ljavacard/framework/APDU;)V;
+		staticMethodRef MyAccount/getHistory(Ljavacard/framework/APDU;)V;
 			.descriptor	Ljavacard/framework/APDU;	1.10;
 
 		// 27
@@ -88,7 +88,7 @@
 		// 29
 		staticMethodRef 1.16.4([BS)S;		// javacard/framework/Util.getShort([BS)S
 		// 30
-		staticMethodRef MonCompte/ajouterTransaction([BS)V;
+		staticMethodRef MyAccount/addTransaction([BS)V;
 		// 31
 		virtualMethodRef 1.10.7()S;		// setOutgoing()S
 		// 32
@@ -98,18 +98,18 @@
 		// 34
 		virtualMethodRef 1.10.4(SS)V;		// sendBytes(SS)V
 		// 35
-		staticMethodRef MonCompte$Transaction/<init>([BS)V;
+		staticMethodRef MyAccount$Transaction/<init>([BS)V;
 		// 36
 		staticMethodRef 1.16.2([BS[BSS)S;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
 	}
 
-	.class  MonCompte$Transaction extends 0.0 {		// extends java/lang/Object
+	.class  MyAccount$Transaction extends 0.0 {		// extends java/lang/Object
 
 		.fields {
 			 byte[] type 0;		// [B
-			 short montant 1;		// S
-			 short ID 2;		// S
-			private static short conteurID;		// S
+			 short amount 1;		// S
+			 short id 2;		// S
+			private static short lastId;		// S
 		}
 
 		.publicMethodTable 1 {
@@ -127,36 +127,36 @@
 					invokespecial 10;		// java/lang/Object.<init>()V
 					aload_0;
 					aload_1;
-					putfield_a 0;		// reference compte/MonCompte$Transaction.type
+					putfield_a 0;		// reference account/MyAccount$Transaction.type
 					aload_0;
 					sload_2;
-					putfield_s 1;		// short compte/MonCompte$Transaction.montant
+					putfield_s 1;		// short account/MyAccount$Transaction.amount
 					aload_0;
-					getstatic_s 8;		// short compte/MonCompte$Transaction.conteurID
+					getstatic_s 8;		// short account/MyAccount$Transaction.lastId
 					sconst_1;
 					sadd;
 					dup;
-					putstatic_s 8;		// short compte/MonCompte$Transaction.conteurID
-					putfield_s 2;		// short compte/MonCompte$Transaction.ID
+					putstatic_s 8;		// short account/MyAccount$Transaction.lastId
+					putfield_s 2;		// short account/MyAccount$Transaction.id
 					return;
 		}
 
 	}
 
-	.class public MonCompte 0 extends 1.3 {		// extends javacard/framework/Applet
+	.class public MyAccount 0 extends 1.3 {		// extends javacard/framework/Applet
 
 		.fields {
 			private 1.9 pin 0;		// Ljavacard/framework/OwnerPIN;
-			private MonCompte$Transaction[] historique 1;		// [Lcompte/MonCompte$Transaction;
-			private short solde 2;		// S
+			private MyAccount$Transaction[] history 1;		// [Laccount/MyAccount$Transaction;
+			private short balance 2;		// S
 			private short historyIndex 3;		// S
-			private static final byte CLA_MONAPPLET = -80;		// B
-			private static final byte INS_DEPOSER = 1;		// B
-			private static final byte INS_RETIRER = 2;		// B
-			private static final byte INS_CONSULTER_SOLDE = 3;		// B
-			private static final byte INS_VERIFIER_PIN = 4;		// B
-			private static final byte INS_CHANGER_PIN = 5;		// B
-			private static final byte INS_CONSULTER_HIS = 6;		// B
+			private static final byte CLA_ACCOUNT = -80;		// B
+			private static final byte INS_DEPOSIT = 1;		// B
+			private static final byte INS_WITHDRAW = 2;		// B
+			private static final byte INS_GET_BALANCE = 3;		// B
+			private static final byte INS_VERIFY_PIN = 4;		// B
+			private static final byte INS_CHANGE_PIN = 5;		// B
+			private static final byte INS_GET_HISTORY = 6;		// B
 			private static final byte MAX_PIN_TRIES = 3;		// B
 			private static final short SW_PIN_VERIFICATION_REQUIRED = 25344;		// S
 			private static final short MAX_HISTORY_SIZE = 10;		// S
@@ -188,8 +188,8 @@
 					sconst_3;
 					sconst_4;
 					invokespecial 7;		// javacard/framework/OwnerPIN.<init>(BB)V
-					putfield_a 3;		// reference compte/MonCompte.pin
-					getfield_a_this 3;		// reference compte/MonCompte.pin
+					putfield_a 3;		// reference account/MyAccount.pin
+					getfield_a_this 3;		// reference account/MyAccount.pin
 					sconst_4;
 					newarray 11;
 					sconst_0;
@@ -197,14 +197,14 @@
 					invokevirtual 9;		// update([BSB)V
 					aload_0;
 					sconst_0;
-					putfield_s 4;		// short compte/MonCompte.solde
+					putfield_s 4;		// short account/MyAccount.balance
 					aload_0;
 					bspush 10;
-					anewarray 11;		// compte/MonCompte$Transaction
-					putfield_a 5;		// reference compte/MonCompte.historique
+					anewarray 11;		// account/MyAccount$Transaction
+					putfield_a 5;		// reference account/MyAccount.history
 					aload_0;
 					sconst_0;
-					putfield_s 6;		// short compte/MonCompte.historyIndex
+					putfield_s 6;		// short account/MyAccount.historyIndex
 					aload_0;
 					invokevirtual 14;		// register()V
 					return;
@@ -214,8 +214,8 @@
 			.stack 1;
 			.locals 0;
 
-				L0:	new 15;		// compte/MonCompte
-					invokespecial 16;		// compte/MonCompte.<init>()V
+				L0:	new 15;		// account/MyAccount
+					invokespecial 16;		// account/MyAccount.<init>()V
 					return;
 		}
 
@@ -239,7 +239,7 @@
 					if_scmpeq L4;
 				L3:	sspush 28160;
 					invokestatic 19;		// javacard/framework/ISOException.throwIt(S)V
-				L4:	getfield_a_this 3;		// reference compte/MonCompte.pin
+				L4:	getfield_a_this 3;		// reference account/MyAccount.pin
 					invokevirtual 20;		// isValidated()Z
 					ifne L7;
 				L5:	aload_2;
@@ -255,27 +255,27 @@
 					stableswitch L14 1 6 L9 L10 L11 L8 L12 L13;
 				L8:	aload_0;
 					aload_1;
-					invokespecial 21;		// compte/MonCompte.verifyPin(Ljavacard/framework/APDU;)V
+					invokespecial 21;		// account/MyAccount.verifyPin(Ljavacard/framework/APDU;)V
 					goto L15;
 				L9:	aload_0;
 					aload_1;
-					invokespecial 22;		// compte/MonCompte.deposer(Ljavacard/framework/APDU;)V
+					invokespecial 22;		// account/MyAccount.deposit(Ljavacard/framework/APDU;)V
 					goto L15;
 				L10:	aload_0;
 					aload_1;
-					invokespecial 23;		// compte/MonCompte.retirer(Ljavacard/framework/APDU;)V
+					invokespecial 23;		// account/MyAccount.withdraw(Ljavacard/framework/APDU;)V
 					goto L15;
 				L11:	aload_0;
 					aload_1;
-					invokespecial 24;		// compte/MonCompte.consulterSolde(Ljavacard/framework/APDU;)V
+					invokespecial 24;		// account/MyAccount.getBalance(Ljavacard/framework/APDU;)V
 					goto L15;
 				L12:	aload_0;
 					aload_1;
-					invokespecial 25;		// compte/MonCompte.changerPin(Ljavacard/framework/APDU;)V
+					invokespecial 25;		// account/MyAccount.changePin(Ljavacard/framework/APDU;)V
 					goto L15;
 				L13:	aload_0;
 					aload_1;
-					invokespecial 26;		// compte/MonCompte.consulterHistorique(Ljavacard/framework/APDU;)V
+					invokespecial 26;		// account/MyAccount.getHistory(Ljavacard/framework/APDU;)V
 					goto L15;
 				L14:	sspush 27904;
 					invokestatic 19;		// javacard/framework/ISOException.throwIt(S)V
@@ -298,7 +298,7 @@
 					aload_1;
 					invokevirtual 27;		// setIncomingAndReceive()S
 					pop;
-					getfield_a_this 3;		// reference compte/MonCompte.pin
+					getfield_a_this 3;		// reference account/MyAccount.pin
 					aload_2;
 					sconst_5;
 					sload_3;
@@ -310,7 +310,7 @@
 					return;
 		}
 
-		.method private deposer(Ljavacard/framework/APDU;)V {
+		.method private deposit(Ljavacard/framework/APDU;)V {
 			.stack 5;
 			.locals 3;
 
@@ -326,15 +326,15 @@
 					sconst_5;
 					invokestatic 29;		// javacard/framework/Util.getShort([BS)S
 					sstore_3;
-					getfield_s_this 4;		// short compte/MonCompte.solde
+					getfield_s_this 4;		// short account/MyAccount.balance
 					sload_3;
 					sadd;
 					sstore 4;
 					aload_0;
 					sload 4;
-					putfield_s 4;		// short compte/MonCompte.solde
+					putfield_s 4;		// short account/MyAccount.balance
 					aload_0;
-					sconst_5;
+					bspush 7;
 					newarray 11;
 					dup;
 					sconst_0;
@@ -354,10 +354,18 @@
 					bastore;
 					dup;
 					sconst_4;
+					bspush 115;
+					bastore;
+					dup;
+					sconst_5;
+					bspush 105;
+					bastore;
+					dup;
+					bspush 6;
 					bspush 116;
 					bastore;
 					sload_3;
-					invokespecial 30;		// compte/MonCompte.ajouterTransaction([BS)V
+					invokespecial 30;		// account/MyAccount.addTransaction([BS)V
 					aload_1;
 					invokevirtual 31;		// setOutgoing()S
 					pop;
@@ -369,7 +377,7 @@
 					return;
 		}
 
-		.method private retirer(Ljavacard/framework/APDU;)V {
+		.method private withdraw(Ljavacard/framework/APDU;)V {
 			.stack 5;
 			.locals 3;
 
@@ -395,26 +403,26 @@
 				L3:	sspush 28418;
 					invokestatic 19;		// javacard/framework/ISOException.throwIt(S)V
 				L4:	sload 4;
-					getfield_s_this 4;		// short compte/MonCompte.solde
+					getfield_s_this 4;		// short account/MyAccount.balance
 					if_scmple L6;
 				L5:	sspush 28419;
 					invokestatic 19;		// javacard/framework/ISOException.throwIt(S)V
 				L6:	aload_0;
 					dup;
-					getfield_s 4;		// short compte/MonCompte.solde
+					getfield_s 4;		// short account/MyAccount.balance
 					sload 4;
 					ssub;
-					putfield_s 4;		// short compte/MonCompte.solde
+					putfield_s 4;		// short account/MyAccount.balance
 					aload_0;
-					bspush 7;
+					bspush 8;
 					newarray 11;
 					dup;
 					sconst_0;
-					bspush 82;
+					bspush 87;
 					bastore;
 					dup;
 					sconst_1;
-					bspush 101;
+					bspush 105;
 					bastore;
 					dup;
 					sconst_2;
@@ -422,22 +430,26 @@
 					bastore;
 					dup;
 					sconst_3;
-					bspush 114;
+					bspush 104;
 					bastore;
 					dup;
 					sconst_4;
-					bspush 97;
+					bspush 100;
 					bastore;
 					dup;
 					sconst_5;
-					bspush 105;
+					bspush 114;
 					bastore;
 					dup;
 					bspush 6;
-					bspush 116;
+					bspush 97;
+					bastore;
+					dup;
+					bspush 7;
+					bspush 119;
 					bastore;
 					sload 4;
-					invokespecial 30;		// compte/MonCompte.ajouterTransaction([BS)V
+					invokespecial 30;		// account/MyAccount.addTransaction([BS)V
 					aload_1;
 					invokevirtual 31;		// setOutgoing()S
 					pop;
@@ -449,7 +461,7 @@
 					return;
 		}
 
-		.method private consulterSolde(Ljavacard/framework/APDU;)V {
+		.method private getBalance(Ljavacard/framework/APDU;)V {
 			.stack 4;
 			.locals 1;
 
@@ -460,14 +472,14 @@
 					astore_2;
 					aload_2;
 					sconst_0;
-					getfield_s_this 4;		// short compte/MonCompte.solde
+					getfield_s_this 4;		// short account/MyAccount.balance
 					bspush 8;
 					sshr;
 					s2b;
 					bastore;
 					aload_2;
 					sconst_1;
-					getfield_s_this 4;		// short compte/MonCompte.solde
+					getfield_s_this 4;		// short account/MyAccount.balance
 					sspush 255;
 					sand;
 					s2b;
@@ -479,7 +491,7 @@
 					return;
 		}
 
-		.method private changerPin(Ljavacard/framework/APDU;)V {
+		.method private changePin(Ljavacard/framework/APDU;)V {
 			.stack 4;
 			.locals 2;
 
@@ -488,7 +500,7 @@
 				L0:	aload_1;
 					invokevirtual 17;		// getBuffer()[B
 					astore_2;
-					getfield_a_this 3;		// reference compte/MonCompte.pin
+					getfield_a_this 3;		// reference account/MyAccount.pin
 					invokevirtual 20;		// isValidated()Z
 					ifne L2;
 				L1:	sspush 25344;
@@ -501,7 +513,7 @@
 					if_scmpeq L4;
 				L3:	sspush 26368;
 					invokestatic 19;		// javacard/framework/ISOException.throwIt(S)V
-				L4:	getfield_a_this 3;		// reference compte/MonCompte.pin
+				L4:	getfield_a_this 3;		// reference account/MyAccount.pin
 					aload_2;
 					sconst_5;
 					sload_3;
@@ -524,36 +536,36 @@
 					return;
 		}
 
-		.method private ajouterTransaction([BS)V {
+		.method private addTransaction([BS)V {
 			.stack 6;
 			.locals 1;
 
-				L0:	getfield_s_this 6;		// short compte/MonCompte.historyIndex
+				L0:	getfield_s_this 6;		// short account/MyAccount.historyIndex
 					bspush 10;
 					if_scmpge L2;
-				L1:	getfield_a_this 5;		// reference compte/MonCompte.historique
-					getfield_s_this 6;		// short compte/MonCompte.historyIndex
-					new 11;		// compte/MonCompte$Transaction
+				L1:	getfield_a_this 5;		// reference account/MyAccount.history
+					getfield_s_this 6;		// short account/MyAccount.historyIndex
+					new 11;		// account/MyAccount$Transaction
 					dup;
 					aload_1;
 					sload_2;
-					invokespecial 35;		// compte/MonCompte$Transaction.<init>([BS)V
+					invokespecial 35;		// account/MyAccount$Transaction.<init>([BS)V
 					aastore;
 					aload_0;
 					dup;
-					getfield_s 6;		// short compte/MonCompte.historyIndex
+					getfield_s 6;		// short account/MyAccount.historyIndex
 					sconst_1;
 					sadd;
-					putfield_s 6;		// short compte/MonCompte.historyIndex
+					putfield_s 6;		// short account/MyAccount.historyIndex
 					goto L6;
 				L2:	sconst_1;
 					sstore_3;
 					goto L4;
-				L3:	getfield_a_this 5;		// reference compte/MonCompte.historique
+				L3:	getfield_a_this 5;		// reference account/MyAccount.history
 					sload_3;
 					sconst_1;
 					ssub;
-					getfield_a_this 5;		// reference compte/MonCompte.historique
+					getfield_a_this 5;		// reference account/MyAccount.history
 					sload_3;
 					aaload;
 					aastore;
@@ -561,18 +573,18 @@
 				L4:	sload_3;
 					bspush 10;
 					if_scmplt L3;
-				L5:	getfield_a_this 5;		// reference compte/MonCompte.historique
+				L5:	getfield_a_this 5;		// reference account/MyAccount.history
 					bspush 9;
-					new 11;		// compte/MonCompte$Transaction
+					new 11;		// account/MyAccount$Transaction
 					dup;
 					aload_1;
 					sload_2;
-					invokespecial 35;		// compte/MonCompte$Transaction.<init>([BS)V
+					invokespecial 35;		// account/MyAccount$Transaction.<init>([BS)V
 					aastore;
 				L6:	return;
 		}
 
-		.method private consulterHistorique(Ljavacard/framework/APDU;)V {
+		.method private getHistory(Ljavacard/framework/APDU;)V {
 			.stack 5;
 			.locals 5;
 
@@ -586,21 +598,21 @@
 					sconst_0;
 					sstore 4;
 					goto L2;
-				L1:	getfield_a_this 5;		// reference compte/MonCompte.historique
+				L1:	getfield_a_this 5;		// reference account/MyAccount.history
 					sload 4;
 					aaload;
 					astore 5;
 					sinc 3 2;
 					sload_3;
 					aload 5;
-					getfield_a 0;		// reference compte/MonCompte$Transaction.type
+					getfield_a 0;		// reference account/MyAccount$Transaction.type
 					arraylength;
 					sadd;
 					sstore_3;
 					sinc 3 2;
 					sinc 4 1;
 				L2:	sload 4;
-					getfield_s_this 6;		// short compte/MonCompte.historyIndex
+					getfield_s_this 6;		// short account/MyAccount.historyIndex
 					if_scmplt L1;
 				L3:	aload_1;
 					invokevirtual 31;		// setOutgoing()S
@@ -613,14 +625,14 @@
 					sconst_0;
 					sstore 5;
 					goto L5;
-				L4:	getfield_a_this 5;		// reference compte/MonCompte.historique
+				L4:	getfield_a_this 5;		// reference account/MyAccount.history
 					sload 5;
 					aaload;
 					astore 6;
 					aload_2;
 					sload 4;
 					aload 6;
-					getfield_s 2;		// short compte/MonCompte$Transaction.ID
+					getfield_s 2;		// short account/MyAccount$Transaction.id
 					bspush 8;
 					sshr;
 					s2b;
@@ -630,32 +642,32 @@
 					sconst_1;
 					sadd;
 					aload 6;
-					getfield_s 2;		// short compte/MonCompte$Transaction.ID
+					getfield_s 2;		// short account/MyAccount$Transaction.id
 					sspush 255;
 					sand;
 					s2b;
 					bastore;
 					sinc 4 2;
 					aload 6;
-					getfield_a 0;		// reference compte/MonCompte$Transaction.type
+					getfield_a 0;		// reference account/MyAccount$Transaction.type
 					sconst_0;
 					aload_2;
 					sload 4;
 					aload 6;
-					getfield_a 0;		// reference compte/MonCompte$Transaction.type
+					getfield_a 0;		// reference account/MyAccount$Transaction.type
 					arraylength;
 					invokestatic 36;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
 					pop;
 					sload 4;
 					aload 6;
-					getfield_a 0;		// reference compte/MonCompte$Transaction.type
+					getfield_a 0;		// reference account/MyAccount$Transaction.type
 					arraylength;
 					sadd;
 					sstore 4;
 					aload_2;
 					sload 4;
 					aload 6;
-					getfield_s 1;		// short compte/MonCompte$Transaction.montant
+					getfield_s 1;		// short account/MyAccount$Transaction.amount
 					bspush 8;
 					sshr;
 					s2b;
@@ -665,7 +677,7 @@
 					sconst_1;
 					sadd;
 					aload 6;
-					getfield_s 1;		// short compte/MonCompte$Transaction.montant
+					getfield_s 1;		// short account/MyAccount$Transaction.amount
 					sspush 255;
 					sand;
 					s2b;
@@ -673,7 +685,7 @@
 					sinc 4 2;
 					sinc 5 1;
 				L5:	sload 5;
-					getfield_s_this 6;		// short compte/MonCompte.historyIndex
+					getfield_s_this 6;		// short account/MyAccount.historyIndex
 					if_scmplt L4;
 				L6:	aload_1;
 					sconst_0;

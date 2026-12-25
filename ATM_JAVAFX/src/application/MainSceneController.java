@@ -13,7 +13,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
-import packageLecteur.Lecteur;
+import cardreader.CardReader;
+import pdf.PdfTransaction;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
@@ -24,46 +25,42 @@ import javafx.scene.control.TextField;
 
 /** Controls every ATM screen and sends the user's actions to the card reader. */
 public class MainSceneController {
-	Lecteur lecteur =new Lecteur();
-	int conteur=3;
-	//la carte garde le solde sur 2 octets signes
-	private static final int SOLDE_MAX=32767;
+	private final CardReader cardReader = new CardReader();
+	private int attemptsLeft=3;
+	// the card stores the balance as a signed 2-byte number
+	private static final int MAX_BALANCE=32767;
 	public MainSceneController() {
-		lecteur.connecter();
-        lecteur.MiseTension();
-        lecteur.select();
+		cardReader.connect();
+		cardReader.powerUp();
+		cardReader.select();
 	}
-	private int entre=0;
-	private String entreStr="";
-	
-	//la page welcome
+	private String enteredPin="";
+
+	// screens
 	@FXML
 	private AnchorPane welcome;
-	//la page entre pin vide 
 	@FXML
-	private AnchorPane enterpinVide;
-	//la page menu
+	private AnchorPane enterPin;
 	@FXML
 	private AnchorPane menu;
-	//la page check balance
 	@FXML
 	private AnchorPane balance;
 	@FXML
-	private AnchorPane depot;
+	private AnchorPane deposit;
 	@FXML
-	private AnchorPane retrait;
+	private AnchorPane withdrawal;
 	@FXML
 	private AnchorPane summary;
 	@FXML
 	private AnchorPane accessDenied;
-	
-	//contenu welcome
+
+	// welcome screen
 	@FXML
 	private ImageView insert_btn;
 	@FXML
 	private ImageView insert_btn2;
-	
-	//contenu du pin :
+
+	// PIN screen
 	@FXML
 	private ImageView password_0;
 	@FXML
@@ -75,57 +72,55 @@ public class MainSceneController {
 	@FXML
 	private ImageView password_4;
 	@FXML
-	private ImageView bnumero1;
+	private ImageView digit1_btn;
 	@FXML
-	private ImageView bnumero2;
+	private ImageView digit2_btn;
 	@FXML
-	private ImageView bnumero3;
+	private ImageView digit3_btn;
 	@FXML
-	private ImageView bnumero4;
+	private ImageView digit4_btn;
 	@FXML
-	private ImageView bnumero5;
+	private ImageView digit5_btn;
 	@FXML
-	private ImageView bnumero6;
+	private ImageView digit6_btn;
 	@FXML
-	private ImageView bnumero7;
+	private ImageView digit7_btn;
 	@FXML
-	private ImageView bnumero8;
+	private ImageView digit8_btn;
 	@FXML
-	private ImageView bnumero9;
+	private ImageView digit9_btn;
 	@FXML
-	private ImageView bnumero0;
+	private ImageView digit0_btn;
 	@FXML
-	private ImageView bnumero12;
+	private ImageView digit1_btn2;
 	@FXML
-	private ImageView bnumero22;
+	private ImageView digit2_btn2;
 	@FXML
-	private ImageView bnumero32;
+	private ImageView digit3_btn2;
 	@FXML
-	private ImageView bnumero42;
+	private ImageView digit4_btn2;
 	@FXML
-	private ImageView bnumero52;
+	private ImageView digit5_btn2;
 	@FXML
-	private ImageView bnumero62;
+	private ImageView digit6_btn2;
 	@FXML
-	private ImageView bnumero72;
+	private ImageView digit7_btn2;
 	@FXML
-	private ImageView bnumero82;
+	private ImageView digit8_btn2;
 	@FXML
-	private ImageView bnumero92;
+	private ImageView digit9_btn2;
 	@FXML
-	private ImageView bnumero02;
+	private ImageView digit0_btn2;
 	@FXML
-	private ImageView play1;
+	private ImageView play_btn;
 	@FXML
-	private ImageView c1;
+	private ImageView clear_pin_btn;
 	@FXML
-	private ImageView play2;
+	private ImageView play_btn2;
 	@FXML
-	private ImageView c2;
-	
-	//contenue du menu
-	@FXML
-	private ImageView bcheckbalance;
+	private ImageView clear_pin_btn2;
+
+	// menu
 	@FXML
 	private ImageView eject_btn;
 	@FXML
@@ -146,649 +141,573 @@ public class MainSceneController {
 	private ImageView deposit_btn2;
 	@FXML
 	private ImageView deposit_btn;
-	
-	//contenu de balance
+
+	// balance screen
 	@FXML
 	private Label balance_amount;
 	@FXML
-	private ImageView previous_btn;
+	private ImageView balance_back_btn2;
 	@FXML
-	private ImageView bretourDepuisBalance;
-	
+	private ImageView balance_back_btn;
+
 	@FXML
-	private TableView<Lecteur.Transaction> summary_table;
+	private TableView<CardReader.Transaction> summary_table;
 	@FXML
-	private TableColumn<Lecteur.Transaction, Integer> id_col ;
+	private TableColumn<CardReader.Transaction, Integer> id_col ;
 	@FXML
-	private TableColumn<Lecteur.Transaction, String> id_type;
+	private TableColumn<CardReader.Transaction, String> type_col;
 	@FXML
-	private TableColumn<Lecteur.Transaction, Integer> id_montant;
-	
-	/**********************************************Bouton de Welcome***********************************************/
-	//retour vers menu :
-	public void ouvrirPinVide(MouseEvent event) {
+	private TableColumn<CardReader.Transaction, Integer> amount_col;
+
+	// ---------- Welcome screen ----------
+	public void openEnterPin(MouseEvent event) {
 		welcome.setVisible(false);
-		enterpinVide.setVisible(true);
-		entre=0;
+		enterPin.setVisible(true);
 	}
-	public void changerInsertB1(MouseEvent event) {
+	public void insertEntered(MouseEvent event) {
 		insert_btn.setVisible(false);
 		insert_btn2.setVisible(true);
 	}
-	public void changerInsertB2(MouseEvent event) {
+	public void insertExited(MouseEvent event) {
 		insert_btn2.setVisible(false);
 		insert_btn.setVisible(true);
 	}
-	
-	/**********************************************Bouton de Pin***********************************************/
-	public void changer11(MouseEvent event) {
-		bnumero1.setVisible(false);
-		bnumero12.setVisible(true);
+
+	// ---------- PIN screen ----------
+	public void digit1Entered(MouseEvent event) {
+		digit1_btn.setVisible(false);
+		digit1_btn2.setVisible(true);
 	}
-	public void changer12(MouseEvent event) {
-		bnumero12.setVisible(false);
-		bnumero1.setVisible(true);
+	public void digit1Exited(MouseEvent event) {
+		digit1_btn2.setVisible(false);
+		digit1_btn.setVisible(true);
 	}
-	public void changer21(MouseEvent event) {
-		bnumero2.setVisible(false);
-		bnumero22.setVisible(true);
+	public void digit2Entered(MouseEvent event) {
+		digit2_btn.setVisible(false);
+		digit2_btn2.setVisible(true);
 	}
-	public void changer22(MouseEvent event) {
-		bnumero22.setVisible(false);
-		bnumero2.setVisible(true);
+	public void digit2Exited(MouseEvent event) {
+		digit2_btn2.setVisible(false);
+		digit2_btn.setVisible(true);
 	}
-	public void changer31(MouseEvent event) {
-		bnumero3.setVisible(false);
-		bnumero32.setVisible(true);
+	public void digit3Entered(MouseEvent event) {
+		digit3_btn.setVisible(false);
+		digit3_btn2.setVisible(true);
 	}
-	public void changer32(MouseEvent event) {
-		bnumero32.setVisible(false);
-		bnumero3.setVisible(true);
+	public void digit3Exited(MouseEvent event) {
+		digit3_btn2.setVisible(false);
+		digit3_btn.setVisible(true);
 	}
-	public void changer41(MouseEvent event) {
-		bnumero4.setVisible(false);
-		bnumero42.setVisible(true);
+	public void digit4Entered(MouseEvent event) {
+		digit4_btn.setVisible(false);
+		digit4_btn2.setVisible(true);
 	}
-	public void changer42(MouseEvent event) {
-		bnumero42.setVisible(false);
-		bnumero4.setVisible(true);
+	public void digit4Exited(MouseEvent event) {
+		digit4_btn2.setVisible(false);
+		digit4_btn.setVisible(true);
 	}
-	public void changer51(MouseEvent event) {
-		bnumero5.setVisible(false);
-		bnumero52.setVisible(true);
+	public void digit5Entered(MouseEvent event) {
+		digit5_btn.setVisible(false);
+		digit5_btn2.setVisible(true);
 	}
-	public void changer52(MouseEvent event) {
-		bnumero52.setVisible(false);
-		bnumero5.setVisible(true);
+	public void digit5Exited(MouseEvent event) {
+		digit5_btn2.setVisible(false);
+		digit5_btn.setVisible(true);
 	}
-	public void changer61(MouseEvent event) {
-		bnumero6.setVisible(false);
-		bnumero62.setVisible(true);
+	public void digit6Entered(MouseEvent event) {
+		digit6_btn.setVisible(false);
+		digit6_btn2.setVisible(true);
 	}
-	public void changer62(MouseEvent event) {
-		bnumero62.setVisible(false);
-		bnumero6.setVisible(true);
+	public void digit6Exited(MouseEvent event) {
+		digit6_btn2.setVisible(false);
+		digit6_btn.setVisible(true);
 	}
-	public void changer71(MouseEvent event) {
-		bnumero7.setVisible(false);
-		bnumero72.setVisible(true);
+	public void digit7Entered(MouseEvent event) {
+		digit7_btn.setVisible(false);
+		digit7_btn2.setVisible(true);
 	}
-	public void changer72(MouseEvent event) {
-		bnumero72.setVisible(false);
-		bnumero7.setVisible(true);
+	public void digit7Exited(MouseEvent event) {
+		digit7_btn2.setVisible(false);
+		digit7_btn.setVisible(true);
 	}
-	public void changer81(MouseEvent event) {
-		bnumero8.setVisible(false);
-		bnumero82.setVisible(true);
+	public void digit8Entered(MouseEvent event) {
+		digit8_btn.setVisible(false);
+		digit8_btn2.setVisible(true);
 	}
-	public void changer82(MouseEvent event) {
-		bnumero82.setVisible(false);
-		bnumero8.setVisible(true);
+	public void digit8Exited(MouseEvent event) {
+		digit8_btn2.setVisible(false);
+		digit8_btn.setVisible(true);
 	}
-	public void changer91(MouseEvent event) {
-		bnumero9.setVisible(false);
-		bnumero92.setVisible(true);
+	public void digit9Entered(MouseEvent event) {
+		digit9_btn.setVisible(false);
+		digit9_btn2.setVisible(true);
 	}
-	public void changer92(MouseEvent event) {
-		bnumero92.setVisible(false);
-		bnumero9.setVisible(true);
+	public void digit9Exited(MouseEvent event) {
+		digit9_btn2.setVisible(false);
+		digit9_btn.setVisible(true);
 	}
-	public void changer01(MouseEvent event) {
-		bnumero0.setVisible(false);
-		bnumero02.setVisible(true);
+	public void digit0Entered(MouseEvent event) {
+		digit0_btn.setVisible(false);
+		digit0_btn2.setVisible(true);
 	}
-	public void changer02(MouseEvent event) {
-		bnumero02.setVisible(false);
-		bnumero0.setVisible(true);
+	public void digit0Exited(MouseEvent event) {
+		digit0_btn2.setVisible(false);
+		digit0_btn.setVisible(true);
 	}
-	public void changerPlay1(MouseEvent event) {
-		play1.setVisible(false);
-		play2.setVisible(true);
+	public void playEntered(MouseEvent event) {
+		play_btn.setVisible(false);
+		play_btn2.setVisible(true);
 	}
-	public void changerPlay2(MouseEvent event) {
-		play2.setVisible(false);
-		play1.setVisible(true);
+	public void playExited(MouseEvent event) {
+		play_btn2.setVisible(false);
+		play_btn.setVisible(true);
 	}
-	public void changerC1(MouseEvent event) {
-		c1.setVisible(false);
-		c2.setVisible(true);
+	public void clearEntered(MouseEvent event) {
+		clear_pin_btn.setVisible(false);
+		clear_pin_btn2.setVisible(true);
 	}
-	public void changerC2(MouseEvent event) {
-		c2.setVisible(false);
-		c1.setVisible(true);
+	public void clearExited(MouseEvent event) {
+		clear_pin_btn2.setVisible(false);
+		clear_pin_btn.setVisible(true);
 	}
-	
-	
-	public void taper0(MouseEvent event) {
-		if(entreStr.length()==4) {
+
+	public void typeDigit0(MouseEvent event) {
+		addDigit("0");
+	}
+	public void typeDigit1(MouseEvent event) {
+		addDigit("1");
+	}
+	public void typeDigit2(MouseEvent event) {
+		addDigit("2");
+	}
+	public void typeDigit3(MouseEvent event) {
+		addDigit("3");
+	}
+	public void typeDigit4(MouseEvent event) {
+		addDigit("4");
+	}
+	public void typeDigit5(MouseEvent event) {
+		addDigit("5");
+	}
+	public void typeDigit6(MouseEvent event) {
+		addDigit("6");
+	}
+	public void typeDigit7(MouseEvent event) {
+		addDigit("7");
+	}
+	public void typeDigit8(MouseEvent event) {
+		addDigit("8");
+	}
+	public void typeDigit9(MouseEvent event) {
+		addDigit("9");
+	}
+	private void addDigit(String digit) {
+		if(enteredPin.length()==4) {
 			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
 			restart();
 		}
 		else {
-			entreStr=entreStr+"0";
-			afficheEtoil();	
-		}	
-	}
-	public void taper1(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"1";
-			afficheEtoil();	
-		}	
-	}
-	public void taper2(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"2";
-			afficheEtoil();
-		}				
-	}
-	public void taper3(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"3";
-			afficheEtoil();
-		}
-	}
-	public void taper4(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"4";
-			afficheEtoil();
-		}
-	}
-	public void taper5(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"5";
-			afficheEtoil();
-		}
-	}
-	public void taper6(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"6";
-			afficheEtoil();
-		}		
-	}
-	public void taper7(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"7";
-			afficheEtoil();
-		}
-	}
-	public void taper8(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"8";
-			afficheEtoil();
-		}
-	}
-	public void taper9(MouseEvent event) {
-		if(entreStr.length()==4) {
-			showErrorDialog("Invalid PIN", "The PIN cannot exceed 4 digits.");
-			restart();
-		}
-		else {
-			entreStr=entreStr+"9";
-			afficheEtoil();
+			enteredPin=enteredPin+digit;
+			showStars();
 		}
 	}
 	public void restart() {
-		entreStr="";
+		enteredPin="";
 		password_0.setVisible(true);
 		password_1.setVisible(false);
 		password_2.setVisible(false);
 		password_3.setVisible(false);
 		password_4.setVisible(false);
 	}
-	public void taperC(MouseEvent event) {
+	public void clearPin(MouseEvent event) {
 		restart();
-	}	
-	private void afficheEtoil() {
-		int lengthpin=entreStr.length();
-		int ancienne=lengthpin-1;
-		int nouvelle=lengthpin;
-		if(nouvelle==4) {
+	}
+	private void showStars() {
+		int length=enteredPin.length();
+		if(length==4) {
 			password_3.setVisible(false);
 			password_4.setVisible(true);
 		}
-		if(nouvelle==3) {
+		if(length==3) {
 			password_2.setVisible(false);
 			password_3.setVisible(true);
 		}
-		if(nouvelle==2) {
+		if(length==2) {
 			password_1.setVisible(false);
 			password_2.setVisible(true);
 		}
-		if(nouvelle==1) {
+		if(length==1) {
 			password_0.setVisible(false);
 			password_1.setVisible(true);
-		}		
+		}
 	}
 	public void play(MouseEvent event) {
-		if(entreStr.length()!=4) {
-			showErrorDialog("Invalid PIN", "PIN must be 4 digits. Please enter a valid PIN..");
+		if(enteredPin.length()!=4) {
+			showErrorDialog("Invalid PIN", "PIN must be 4 digits. Please enter a valid PIN.");
 		}
 		else {
-			boolean test=lecteur.entrePin(entreStr);
-			if(test) {
-				entreStr="";
-				conteur=3;
+			boolean accepted=cardReader.verifyPin(enteredPin);
+			if(accepted) {
+				enteredPin="";
+				attemptsLeft=3;
 				restart();
-				enterpinVide.setVisible(false);
-				menu.setVisible(true);		
+				enterPin.setVisible(false);
+				menu.setVisible(true);
 			}
 			else {
-				conteur--;
-				//la carte reste bloquee apres 3 essais
-				if(conteur<=0) {
+				attemptsLeft--;
+				// the card stays blocked after 3 wrong attempts
+				if(attemptsLeft<=0) {
 					showErrorDialog("Invalid PIN", "You have exceeded the maximum number of attempts.\nThe card will be retained by the reader.");
 					restart();
-					enterpinVide.setVisible(false);
+					enterPin.setVisible(false);
 					accessDenied.setVisible(true);
 				}
 				else {
-					showErrorDialog("Incorrect PIN.", "You can try "+conteur+" more time(s).");
+					showErrorDialog("Incorrect PIN.", "You can try "+attemptsLeft+" more time(s).");
 					restart();
-				}			
+				}
 			}
-		}	
+		}
 	}
-	public void DeniedVersWelcome(MouseEvent event) {
+	public void deniedToWelcome(MouseEvent event) {
 		accessDenied.setVisible(false);
 		welcome.setVisible(true);
 	}
-	
-	/********************************************Bouton du menu*****************************************************/
-	
+
+	// ---------- Menu ----------
+
 	@FXML
-	public void ovrirbalance(MouseEvent event) {
+	public void openBalance(MouseEvent event) {
 		menu.setVisible(false);
 		balance.setVisible(true);
-		int solde=lecteur.interroger();
-		balance_amount.setText(String.valueOf(solde)+" DT");
+		int currentBalance=cardReader.getBalance();
+		balance_amount.setText(String.valueOf(currentBalance)+" DT");
 	}
-	public void ovrirsummary(MouseEvent event) {
+	public void openSummary(MouseEvent event) {
 		menu.setVisible(false);
 		summary.setVisible(true);
-		Lecteur.Transaction[] his=lecteur.historique();
-		List<Lecteur.Transaction> filteredList = Arrays.stream(his)
-		        .filter(Objects::nonNull) 
+		CardReader.Transaction[] history=cardReader.getHistory();
+		List<CardReader.Transaction> filteredList = Arrays.stream(history)
+		        .filter(Objects::nonNull)
 		        .collect(Collectors.toList());
 
-		ObservableList<Lecteur.Transaction> transactionList = FXCollections.observableArrayList(filteredList);
+		ObservableList<CardReader.Transaction> transactionList = FXCollections.observableArrayList(filteredList);
 		summary_table.setItems(transactionList);
-		id_col.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getid()).asObject());
-		id_type.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getType()));
-		id_montant.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getmontant()).asObject());
+		id_col.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getId()).asObject());
+		type_col.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getType()));
+		amount_col.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getAmount()).asObject());
 	}
-	public void ovrirretrait(MouseEvent event) {
+	public void openWithdrawal(MouseEvent event) {
 		menu.setVisible(false);
-		retrait.setVisible(true);
+		withdrawal.setVisible(true);
 	}
-	public void ovrirdepot(MouseEvent event) {
+	public void openDeposit(MouseEvent event) {
 		menu.setVisible(false);
-		depot.setVisible(true);
+		deposit.setVisible(true);
 	}
-	public void retourVersWelcomeMenu(MouseEvent event) {
+	public void menuToWelcome(MouseEvent event) {
 		menu.setVisible(false);
 		welcome.setVisible(true);
-		
+
 	}
-	public void changerInsert1(MouseEvent event) {
+	public void ejectEntered(MouseEvent event) {
 		eject_btn.setVisible(false);
 		eject_btn2.setVisible(true);
 	}
-	public void changerInsert2(MouseEvent event) {
+	public void ejectExited(MouseEvent event) {
 		eject_btn2.setVisible(false);
 		eject_btn.setVisible(true);
 	}
-	//bouton interface depot
-	public void changerDepositbtn1(MouseEvent event) {
+	public void depositEntered(MouseEvent event) {
 		deposit_btn.setVisible(false);
 		deposit_btn2.setVisible(true);
 	}
-	public void changerDepositbtn2(MouseEvent event) {
+	public void depositExited(MouseEvent event) {
 		deposit_btn2.setVisible(false);
 		deposit_btn.setVisible(true);
 	}
-	//bouton interface retrait
-	public void changerRetaitbtn1(MouseEvent event) {
+	public void withdrawEntered(MouseEvent event) {
 		withdraw_btn.setVisible(false);
 		withdraw_btn2.setVisible(true);
 	}
-	public void changerRetaitbtn2(MouseEvent event) {
+	public void withdrawExited(MouseEvent event) {
 		withdraw_btn2.setVisible(false);
 		withdraw_btn.setVisible(true);
 	}
-	//bouton interface balance
-	public void changerBalancebtn1(MouseEvent event) {
+	public void balanceEntered(MouseEvent event) {
 		balance_btn.setVisible(false);
 		balance_btn2.setVisible(true);
 	}
-	public void changerBalancebtn2(MouseEvent event) {
+	public void balanceExited(MouseEvent event) {
 		balance_btn2.setVisible(false);
 		balance_btn.setVisible(true);
 	}
-	//bouton interface summary
-	public void changerSummarybtn1(MouseEvent event) {
+	public void summaryEntered(MouseEvent event) {
 		summary_btn.setVisible(false);
 		summary_btn2.setVisible(true);
 	}
-	public void changerSummarybtn2(MouseEvent event) {
+	public void summaryExited(MouseEvent event) {
 		summary_btn2.setVisible(false);
 		summary_btn.setVisible(true);
 	}
-	/**********************************************Bouton de checkBlance***********************************************/
+
+	// ---------- Balance screen ----------
 	@FXML
-	private ImageView retourwelcomeBalance1;
+	private ImageView balance_eject_btn;
 	@FXML
-	private ImageView retourwelcomeBalance2;
-	
-	//
-	public void returnWelcomeBalance(MouseEvent event) {
+	private ImageView balance_eject_btn2;
+
+	public void balanceToWelcome(MouseEvent event) {
 		balance.setVisible(false);
 		welcome.setVisible(true);
 	}
-	public void pressBalance1(MouseEvent event) {
-		retourwelcomeBalance1.setVisible(false);
-		retourwelcomeBalance2.setVisible(true);
+	public void balanceEjectEntered(MouseEvent event) {
+		balance_eject_btn.setVisible(false);
+		balance_eject_btn2.setVisible(true);
 	}
-	public void pressBalance2(MouseEvent event) {
-		retourwelcomeBalance2.setVisible(false);
-		retourwelcomeBalance1.setVisible(true);
+	public void balanceEjectExited(MouseEvent event) {
+		balance_eject_btn2.setVisible(false);
+		balance_eject_btn.setVisible(true);
 	}
-	
-	//retour vers menu :
-	public void retourVersMenuBlance(MouseEvent event) {
+
+	public void balanceToMenu(MouseEvent event) {
 		balance.setVisible(false);
 		menu.setVisible(true);
 	}
-	public void changerRetour1(MouseEvent event) {
-		bretourDepuisBalance.setVisible(false);
-		previous_btn.setVisible(true);
+	public void balanceBackEntered(MouseEvent event) {
+		balance_back_btn.setVisible(false);
+		balance_back_btn2.setVisible(true);
 	}
-	public void changerRetour2(MouseEvent event) {
-		previous_btn.setVisible(false);
-		bretourDepuisBalance.setVisible(true);
+	public void balanceBackExited(MouseEvent event) {
+		balance_back_btn2.setVisible(false);
+		balance_back_btn.setVisible(true);
 	}
-	
-	
-	/**************************************Depot**********************************************************/
+
+	// ---------- Deposit screen ----------
 	@FXML
-	private ImageView previousDepot_btn;//8ame9
+	private ImageView deposit_back_btn2;
 	@FXML
-	private ImageView retourDepot_btn;
+	private ImageView deposit_back_btn;
 	@FXML
-	private ImageView confirm1;
+	private ImageView confirm_deposit_btn;
 	@FXML
-	private ImageView confirm2;
+	private ImageView confirm_deposit_btn2;
 	@FXML
-	private TextField montantdepose;
+	private TextField deposit_amount;
 	@FXML
-	private ImageView retourwelcomeDepot1;
+	private ImageView deposit_eject_btn;
 	@FXML
-	private ImageView retourwelcomeDepot2;
-	
-	//
-	public void returnWelcomeDepot(MouseEvent event) {
-		depot.setVisible(false);
+	private ImageView deposit_eject_btn2;
+
+	public void depositToWelcome(MouseEvent event) {
+		deposit.setVisible(false);
 		welcome.setVisible(true);
 	}
-	public void pressDepot1(MouseEvent event) {
-		retourwelcomeDepot1.setVisible(false);
-		retourwelcomeDepot2.setVisible(true);
+	public void depositEjectEntered(MouseEvent event) {
+		deposit_eject_btn.setVisible(false);
+		deposit_eject_btn2.setVisible(true);
 	}
-	public void pressDepot2(MouseEvent event) {
-		retourwelcomeDepot2.setVisible(false);
-		retourwelcomeDepot1.setVisible(true);
+	public void depositEjectExited(MouseEvent event) {
+		deposit_eject_btn2.setVisible(false);
+		deposit_eject_btn.setVisible(true);
 	}
-	
-	public void changerRetourDepot1(MouseEvent event) {
-		retourDepot_btn.setVisible(false);
-		previousDepot_btn.setVisible(true);
+
+	public void depositBackEntered(MouseEvent event) {
+		deposit_back_btn.setVisible(false);
+		deposit_back_btn2.setVisible(true);
 	}
-	public void changerRetourDepot2(MouseEvent event) {
-		previousDepot_btn.setVisible(false);
-		retourDepot_btn.setVisible(true);
+	public void depositBackExited(MouseEvent event) {
+		deposit_back_btn2.setVisible(false);
+		deposit_back_btn.setVisible(true);
 	}
-	public void changerDepot1(MouseEvent event) {
-		confirm1.setVisible(false);
-		confirm2.setVisible(true);
+	public void confirmDepositEntered(MouseEvent event) {
+		confirm_deposit_btn.setVisible(false);
+		confirm_deposit_btn2.setVisible(true);
 	}
-	public void changerDepot2(MouseEvent event) {
-		confirm2.setVisible(false);
-		confirm1.setVisible(true);
+	public void confirmDepositExited(MouseEvent event) {
+		confirm_deposit_btn2.setVisible(false);
+		confirm_deposit_btn.setVisible(true);
 	}
-	public void depot(MouseEvent event) {
-		String montantStr=montantdepose.getText(); 
-		if(isInteger(montantStr)) {
-			int montant = Integer.parseInt(montantStr);
-			if(montant<=0 || montant>SOLDE_MAX-lecteur.interroger()) {
-				showErrorDialog("Invalid Amount", "The amount must be positive and the balance cannot exceed "+SOLDE_MAX+" DT.");
+	public void deposit(MouseEvent event) {
+		String amountText=deposit_amount.getText();
+		if(isInteger(amountText)) {
+			int amount = Integer.parseInt(amountText);
+			if(amount<=0 || amount>MAX_BALANCE-cardReader.getBalance()) {
+				showErrorDialog("Invalid Amount", "The amount must be positive and the balance cannot exceed "+MAX_BALANCE+" DT.");
 			}
 			else {
-				lecteur.depot(montant);
+				cardReader.deposit(amount);
 				showInfoDialog("Transaction Successful", "Your deposit has been completed successfully.");
 			}
-			montantdepose.setText(""); 
+			deposit_amount.setText("");
 		}
 		else {
-			montantdepose.setText(""); 
+			deposit_amount.setText("");
 			showErrorDialog("Invalid Amount", "Please check the entered amount and try again.");
-		}		
+		}
 	}
-	public void retourDepotMenu(MouseEvent event) {
-		montantdepose.setText("");
-		depot.setVisible(false);
+	public void depositToMenu(MouseEvent event) {
+		deposit_amount.setText("");
+		deposit.setVisible(false);
 		menu.setVisible(true);
 	}
-	/*****************************************Retrait*******************************************************/
+
+	// ---------- Withdrawal screen ----------
 	@FXML
-	private ImageView previousRetrait_btn;//8ame9
+	private ImageView withdrawal_back_btn2;
 	@FXML
-	private ImageView retourRetrait_btn;
+	private ImageView withdrawal_back_btn;
 	@FXML
-	private ImageView confirmRetrait1;
+	private ImageView confirm_withdrawal_btn;
 	@FXML
-	private ImageView confirmRetrait2;
+	private ImageView confirm_withdrawal_btn2;
 	@FXML
-	private TextField montantretire;
+	private TextField withdrawal_amount;
 	@FXML
-	private ImageView retourwelcomeRetrait1;
+	private ImageView withdrawal_eject_btn;
 	@FXML
-	private ImageView retourwelcomeRetrait2;
-	
-	//
-	public void returnWelcomeRetrait(MouseEvent event) {
-		retrait.setVisible(false);
+	private ImageView withdrawal_eject_btn2;
+
+	public void withdrawalToWelcome(MouseEvent event) {
+		withdrawal.setVisible(false);
 		welcome.setVisible(true);
 	}
-	public void pressRetrait1(MouseEvent event) {
-		retourwelcomeRetrait1.setVisible(false);
-		retourwelcomeRetrait2.setVisible(true);
+	public void withdrawalEjectEntered(MouseEvent event) {
+		withdrawal_eject_btn.setVisible(false);
+		withdrawal_eject_btn2.setVisible(true);
 	}
-	public void pressRetrait2(MouseEvent event) {
-		retourwelcomeRetrait2.setVisible(false);
-		retourwelcomeRetrait1.setVisible(true);
+	public void withdrawalEjectExited(MouseEvent event) {
+		withdrawal_eject_btn2.setVisible(false);
+		withdrawal_eject_btn.setVisible(true);
 	}
-	
-	public void changerRetourRetrait1(MouseEvent event) {
-		retourRetrait_btn.setVisible(false);
-		previousRetrait_btn.setVisible(true);
+
+	public void withdrawalBackEntered(MouseEvent event) {
+		withdrawal_back_btn.setVisible(false);
+		withdrawal_back_btn2.setVisible(true);
 	}
-	public void changerRetourRetrait2(MouseEvent event) {
-		previousRetrait_btn.setVisible(false);
-		retourRetrait_btn.setVisible(true);
+	public void withdrawalBackExited(MouseEvent event) {
+		withdrawal_back_btn2.setVisible(false);
+		withdrawal_back_btn.setVisible(true);
 	}
-	public void changerRetrait1(MouseEvent event) {
-		confirmRetrait1.setVisible(false);
-		confirmRetrait2.setVisible(true);
+	public void confirmWithdrawalEntered(MouseEvent event) {
+		confirm_withdrawal_btn.setVisible(false);
+		confirm_withdrawal_btn2.setVisible(true);
 	}
-	public void changerRetrait2(MouseEvent event) {
-		confirmRetrait2.setVisible(false);
-		confirmRetrait1.setVisible(true);
+	public void confirmWithdrawalExited(MouseEvent event) {
+		confirm_withdrawal_btn2.setVisible(false);
+		confirm_withdrawal_btn.setVisible(true);
 	}
-	public void retrait(MouseEvent event) {
-		String montantStr=montantretire.getText(); 
-		if(isInteger(montantStr)) {
-			int montant = Integer.parseInt(montantStr);
-			int solde=lecteur.interroger();
-			if(montant<=0) {
+	public void withdraw(MouseEvent event) {
+		String amountText=withdrawal_amount.getText();
+		if(isInteger(amountText)) {
+			int amount = Integer.parseInt(amountText);
+			int currentBalance=cardReader.getBalance();
+			if(amount<=0) {
 				showErrorDialog("Invalid Amount", "The amount must be positive.");
-				montantretire.setText(""); 
+				withdrawal_amount.setText("");
 			}
-			else if(solde>=montant) {
-				lecteur.retrait(montant);
+			else if(currentBalance>=amount) {
+				cardReader.withdraw(amount);
 				showInfoDialog("Transaction Successful", "Your withdrawal has been completed successfully.");
-				montantretire.setText(""); 
+				withdrawal_amount.setText("");
 			}
 			else {
 				showErrorDialog("Insufficient Funds", "You cannot withdraw more than your account balance. Please enter a smaller amount.");
-				montantretire.setText(""); 
+				withdrawal_amount.setText("");
 			}
 		}
 		else {
-			montantretire.setText(""); 
+			withdrawal_amount.setText("");
 			showErrorDialog("Invalid Amount", "Please check the entered amount and try again.");
-		}		
+		}
 	}
-	public void retourRetaitMenu(MouseEvent event) {
-		montantretire.setText(""); 
-		retrait.setVisible(false);
+	public void withdrawalToMenu(MouseEvent event) {
+		withdrawal_amount.setText("");
+		withdrawal.setVisible(false);
 		menu.setVisible(true);
 	}
-	/*****************************************Summary****************************************************/
+
+	// ---------- Summary screen ----------
 	@FXML
-	private ImageView print_bn;
+	private ImageView print_btn;
 	@FXML
-	private ImageView print_bn2;
+	private ImageView print_btn2;
 	@FXML
-	private ImageView retrunSmmMenu1;
+	private ImageView summary_back_btn;
 	@FXML
-	private ImageView retrunSmmMenu2;
+	private ImageView summary_back_btn2;
 	@FXML
-	private ImageView retrunWlcomSum2;
+	private ImageView summary_eject_btn2;
 	@FXML
-	private ImageView retrunWlcomSum1;
-	// bouton de retour vers welcome
-	public void changerRetourWS1(MouseEvent event) {
-		retrunWlcomSum1.setVisible(false);
-		retrunWlcomSum2.setVisible(true);
+	private ImageView summary_eject_btn;
+	public void summaryEjectEntered(MouseEvent event) {
+		summary_eject_btn.setVisible(false);
+		summary_eject_btn2.setVisible(true);
 	}
-	public void changerRetourWS2(MouseEvent event) {
-		retrunWlcomSum2.setVisible(false);
-		retrunWlcomSum1.setVisible(true);
+	public void summaryEjectExited(MouseEvent event) {
+		summary_eject_btn2.setVisible(false);
+		summary_eject_btn.setVisible(true);
 	}
-	public void RetourWS(MouseEvent event) {
+	public void summaryToWelcome(MouseEvent event) {
 		summary.setVisible(false);
 		welcome.setVisible(true);
 	}
-	// bouton de retour vers menu
-	public void changerRetourMS1(MouseEvent event) {
-		retrunSmmMenu1.setVisible(false);
-		retrunSmmMenu2.setVisible(true);
+	public void summaryBackEntered(MouseEvent event) {
+		summary_back_btn.setVisible(false);
+		summary_back_btn2.setVisible(true);
 	}
-	public void changerRetourMS2(MouseEvent event) {
-		retrunSmmMenu2.setVisible(false);
-		retrunSmmMenu1.setVisible(true);
+	public void summaryBackExited(MouseEvent event) {
+		summary_back_btn2.setVisible(false);
+		summary_back_btn.setVisible(true);
 	}
-	public void RetourMS(MouseEvent event) {
+	public void summaryToMenu(MouseEvent event) {
 		summary.setVisible(false);
 		menu.setVisible(true);
 	}
-	// bouton de retour vers menu
-	public void changerPrint1(MouseEvent event) {
-		print_bn.setVisible(false);
-		print_bn2.setVisible(true);
+	public void printEntered(MouseEvent event) {
+		print_btn.setVisible(false);
+		print_btn2.setVisible(true);
 	}
-	public void changerPrint2(MouseEvent event) {
-		print_bn2.setVisible(false);
-		print_bn.setVisible(true);
+	public void printExited(MouseEvent event) {
+		print_btn2.setVisible(false);
+		print_btn.setVisible(true);
 	}
-	public void Methode_print(MouseEvent event) {
-		pdf.PdfTransaction docu=new pdf.PdfTransaction();
-		Lecteur.Transaction[] his=lecteur.historique();
+	public void printSummary(MouseEvent event) {
+		CardReader.Transaction[] history=cardReader.getHistory();
 		try {
-			docu.transaction(his);
+			new PdfTransaction().write(history);
 			showInfoDialog("PDF Created Successfully", "The PDF containing the transactions has been created successfully.");
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
 	}
-	/*****************************************************************************************************************************/
-	///////////////////////////////////////////////verifier integer
+
+	// ---------- Helpers ----------
 	private boolean isInteger(String input) {
         if (input == null || input.isEmpty()) {
-            return false; 
+            return false;
         }
         try {
-            Integer.parseInt(input); 
-            return true; 
+            Integer.parseInt(input);
+            return true;
         } catch (NumberFormatException e) {
-            return false; 
+            return false;
         }
     }
-	///////////////////////////////////////////////Alert
 	private void showErrorDialog(String header, String content) {
         Alert alert = new Alert(AlertType.ERROR);
-        alert.setTitle("Erreur");
-        alert.setHeaderText(header); 
-        alert.setContentText(content); 
+        alert.setTitle("Error");
+        alert.setHeaderText(header);
+        alert.setContentText(content);
         alert.showAndWait();
     }
 	private void showInfoDialog(String header, String content) {
-	    
+
 	    Alert alert = new Alert(AlertType.INFORMATION);
 	    alert.setTitle("Information");
-	    alert.setHeaderText(header); 
+	    alert.setHeaderText(header);
 	    alert.setContentText(content);
 	    alert.showAndWait();
-	}	
+	}
 }

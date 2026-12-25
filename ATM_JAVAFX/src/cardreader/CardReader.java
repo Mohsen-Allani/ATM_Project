@@ -1,4 +1,4 @@
-package packageLecteur;
+package cardreader;
 
 import com.sun.javacard.apduio.CadT1Client;
 import com.sun.javacard.apduio.CadTransportException;
@@ -9,45 +9,45 @@ import java.io.BufferedOutputStream;
 import java.io.IOException;
 
 /** Card reader: builds the APDU commands, sends them to the card and reads the answers. */
-public class Lecteur {
-    private static final byte CLA_MONAPPLET = (byte) 0xB0;
-    private static final byte INS_DEPOSER = 0x01;
-    private static final byte INS_RETIRER = 0x02;
-    private static final byte INS_CONSULTER_SOLDE = 0x03;
-    private static final byte INS_VERIFIER_PIN = 0x04;
-    private static final byte INS_CHANGER_PIN = 0x05;
-    private static final byte INS_CONSULTER_HIS = 0x06;
+public class CardReader {
+    private static final byte CLA_ACCOUNT = (byte) 0xB0;
+    private static final byte INS_DEPOSIT = 0x01;
+    private static final byte INS_WITHDRAW = 0x02;
+    private static final byte INS_GET_BALANCE = 0x03;
+    private static final byte INS_VERIFY_PIN = 0x04;
+    private static final byte INS_CHANGE_PIN = 0x05;
+    private static final byte INS_GET_HISTORY = 0x06;
 
     static CadT1Client cad;
 
-    public void connecter() {
-        Socket sckCarte;
+    public void connect() {
+        Socket socket;
         try {
-            sckCarte = new Socket("localhost", 9025);
-            sckCarte.setTcpNoDelay(true);
-            BufferedInputStream input = new BufferedInputStream(sckCarte.getInputStream());
-            BufferedOutputStream output = new BufferedOutputStream(sckCarte.getOutputStream());
+            socket = new Socket("localhost", 9025);
+            socket.setTcpNoDelay(true);
+            BufferedInputStream input = new BufferedInputStream(socket.getInputStream());
+            BufferedOutputStream output = new BufferedOutputStream(socket.getOutputStream());
             cad = new CadT1Client(input, output);
         } catch (Exception e) {
-            System.out.println("erreur de connection");
+            System.out.println("Could not connect to the card simulator");
             return;
         }
     }
 
-    public void MiseTension() {
+    public void powerUp() {
         try {
             cad.powerUp();
         } catch (Exception e) {
-            System.out.println("erreur de mise tension");
+            System.out.println("Could not power up the card");
             return;
         }
     }
 
-    public void HorsTension() {
+    public void powerDown() {
         try {
             cad.powerDown();
         } catch (Exception e) {
-            System.out.println("erreur de horstenstion");
+            System.out.println("Could not power down the card");
             return;
         }
     }
@@ -67,66 +67,66 @@ public class Lecteur {
             e.printStackTrace();
         }
         if (apdu.getStatus() != 0x9000) {
-            System.out.println("erreur de selection");
+            System.out.println("Could not select the applet");
             System.exit(1);
         }
     }
 
-    public int interroger() {
+    public int getBalance() {
         Apdu apdu = new Apdu();
-        apdu.command[Apdu.CLA] = CLA_MONAPPLET;
+        apdu.command[Apdu.CLA] = CLA_ACCOUNT;
         apdu.command[Apdu.P1] = 0x00;
         apdu.command[Apdu.P2] = 0x00;
         apdu.setLe(0x7f);
-        apdu.command[Apdu.INS] = INS_CONSULTER_SOLDE;
+        apdu.command[Apdu.INS] = INS_GET_BALANCE;
 
-        int solde = -1;
+        int balance = -1;
         try {
             cad.exchangeApdu(apdu);
         } catch (IOException | CadTransportException e3) {
             e3.printStackTrace();
         }
         if (apdu.getStatus() != 0x9000) {
-            System.out.println("erreur");
+            System.out.println("Could not read the balance");
         } else {
-            solde = (apdu.dataOut[0] << 8) | (apdu.dataOut[1] & 0xFF);
+            balance = (apdu.dataOut[0] << 8) | (apdu.dataOut[1] & 0xFF);
         }
-        return solde;
+        return balance;
     }
 
-    public void depot(int montant) {
+    public void deposit(int amount) {
         Apdu apdu = new Apdu();
-        apdu.command[Apdu.CLA] = CLA_MONAPPLET;
+        apdu.command[Apdu.CLA] = CLA_ACCOUNT;
         apdu.command[Apdu.P1] = 0x00;
         apdu.command[Apdu.P2] = 0x00;
         apdu.setLe(0x7f);
         apdu.setLc(2);
         apdu.dataIn = new byte[2];
-        apdu.dataIn[0] = (byte) ((montant >> 8) & 0xFF);
-        apdu.dataIn[1] = (byte) (montant & 0xFF);
-        apdu.command[Apdu.INS] = INS_DEPOSER;
+        apdu.dataIn[0] = (byte) ((amount >> 8) & 0xFF);
+        apdu.dataIn[1] = (byte) (amount & 0xFF);
+        apdu.command[Apdu.INS] = INS_DEPOSIT;
         try {
             cad.exchangeApdu(apdu);
         } catch (IOException | CadTransportException e3) {
             e3.printStackTrace();
         }
         if (apdu.getStatus() != 0x9000) {
-            System.out.println("Erreur : status word different de 0x9000");
+            System.out.println("The card refused the operation");
         }
     }
 
-    public void retrait(int montant) {
+    public void withdraw(int amount) {
         Apdu apdu = new Apdu();
-        apdu.command[Apdu.CLA] = CLA_MONAPPLET;
+        apdu.command[Apdu.CLA] = CLA_ACCOUNT;
         apdu.command[Apdu.P1] = 0x00;
         apdu.command[Apdu.P2] = 0x00;
         apdu.setLe(0x7f);
         apdu.setLc(2);
-        apdu.command[Apdu.INS] = INS_RETIRER;
+        apdu.command[Apdu.INS] = INS_WITHDRAW;
 
         apdu.dataIn = new byte[2];
-        apdu.dataIn[0] = (byte) ((montant >> 8) & 0xFF);
-        apdu.dataIn[1] = (byte) (montant & 0xFF);
+        apdu.dataIn[0] = (byte) ((amount >> 8) & 0xFF);
+        apdu.dataIn[1] = (byte) (amount & 0xFF);
 
         try {
             cad.exchangeApdu(apdu);
@@ -134,18 +134,18 @@ public class Lecteur {
             e3.printStackTrace();
         }
         if (apdu.getStatus() != 0x9000) {
-            System.out.println("Erreur : status word different de 0x9000");
+            System.out.println("The card refused the operation");
         }
     }
 
-    public boolean entrePin(String pin) {
+    public boolean verifyPin(String pin) {
         Apdu apdu = new Apdu();
-        apdu.command[Apdu.CLA] = CLA_MONAPPLET;
+        apdu.command[Apdu.CLA] = CLA_ACCOUNT;
         apdu.command[Apdu.P1] = 0x00;
         apdu.command[Apdu.P2] = 0x00;
         apdu.setLe(0x7f);
         apdu.setLc(0x04);
-        apdu.command[Apdu.INS] = INS_VERIFIER_PIN;
+        apdu.command[Apdu.INS] = INS_VERIFY_PIN;
 
         byte[] pinBytes = new byte[pin.length()];
         for (int i = 0; i < pin.length(); i++) {
@@ -171,14 +171,14 @@ public class Lecteur {
         return true;
     }
 
-    public boolean changerPin(String pin) {
+    public boolean changePin(String pin) {
         Apdu apdu = new Apdu();
-        apdu.command[Apdu.CLA] = CLA_MONAPPLET;
+        apdu.command[Apdu.CLA] = CLA_ACCOUNT;
         apdu.command[Apdu.P1] = 0x00;
         apdu.command[Apdu.P2] = 0x00;
         apdu.setLe(0x7f);
         apdu.setLc(0x04);
-        apdu.command[Apdu.INS] = INS_CHANGER_PIN;
+        apdu.command[Apdu.INS] = INS_CHANGE_PIN;
 
         byte[] pinBytes = new byte[pin.length()];
         for (int i = 0; i < pin.length(); i++) {
@@ -203,32 +203,32 @@ public class Lecteur {
 
     public class Transaction {
         String type;
-        int montant;
-        int ID;
-        public Transaction(String t,int m,int i) {
-            this.type = t;
-            this.montant = m;
-            this.ID = i; 
+        int amount;
+        int id;
+        public Transaction(String type, int amount, int id) {
+            this.type = type;
+            this.amount = amount;
+            this.id = id;
         }
         public String getType() {
-        	return type;
+            return type;
         }
-        public int getid() {
-        	return ID;
+        public int getId() {
+            return id;
         }
-        public int getmontant() {
-        	return montant;
+        public int getAmount() {
+            return amount;
         }
     }
 
-    public Transaction[] historique() {
+    public Transaction[] getHistory() {
         Apdu apdu = new Apdu();
-        apdu.command[Apdu.CLA] = CLA_MONAPPLET;
+        apdu.command[Apdu.CLA] = CLA_ACCOUNT;
         apdu.command[Apdu.P1] = 0x00;
         apdu.command[Apdu.P2] = 0x00;
         apdu.setLe(0x7f);
         apdu.setLc(0);
-        apdu.command[Apdu.INS] = INS_CONSULTER_HIS;
+        apdu.command[Apdu.INS] = INS_GET_HISTORY;
 
         try {
             cad.exchangeApdu(apdu);
@@ -236,34 +236,33 @@ public class Lecteur {
             e.printStackTrace();
             return null;
         }
-        if (apdu.getStatus() != 0x9000) {
-        } else {
-        	Transaction[] his = new Transaction[10];
+        if (apdu.getStatus() == 0x9000) {
+            Transaction[] history = new Transaction[10];
             int offset = 0;
             int i = 0;
             if (apdu.dataOut == null || apdu.dataOut.length == 0) {
-                return his;
+                return history;
             }
             while (offset < apdu.dataOut.length) {
                 short id = (short) (((apdu.dataOut[offset] & 0xFF) << 8) | (apdu.dataOut[offset + 1] & 0xFF));
                 offset += 2;
-                int asciipremierEl = apdu.dataOut[offset];
+                int firstLetter = apdu.dataOut[offset];
 
                 String type = "";
-                if (asciipremierEl == 68) {
-                    type = "Depot";
-                    offset += 5;
-                } else if (asciipremierEl == 82) {
-                    type = "Retrait";
+                if (firstLetter == 'D') {
+                    type = "Deposit";
                     offset += 7;
+                } else if (firstLetter == 'W') {
+                    type = "Withdraw";
+                    offset += 8;
                 }
-                short montant = (short) (((apdu.dataOut[offset] & 0xFF) << 8) | (apdu.dataOut[offset + 1] & 0xFF));
+                short amount = (short) (((apdu.dataOut[offset] & 0xFF) << 8) | (apdu.dataOut[offset + 1] & 0xFF));
                 offset += 2;
-                Transaction trans=new Transaction(type,montant,id);
-                his[i] = trans;
+                Transaction transaction = new Transaction(type, amount, id);
+                history[i] = transaction;
                 i++;
             }
-            return his;
+            return history;
         }
         return null;
     }
