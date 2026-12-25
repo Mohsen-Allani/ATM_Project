@@ -449,7 +449,7 @@ public class MainSceneController {
 		menu.setVisible(false);
 		balance.setVisible(true);
 		int solde=lecteur.interroger();
-		balance_amount.setText(String.valueOf(solde)+" D");
+		balance_amount.setText(String.valueOf(solde)+" DT");
 	}
 	public void ovrirsummary(MouseEvent event) {
 		menu.setVisible(false);
