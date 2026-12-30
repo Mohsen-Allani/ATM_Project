@@ -2,9 +2,7 @@
 
 A bank ATM in JavaFX that talks to a Java Card applet. The PIN, the balance and the transaction history are stored on the card, and the screen only shows what the card answers.
 
-![Demo of the ATM simulator](docs/demo.gif)
-
-[Watch the demo in full quality](docs/demo.mp4)
+![Demo of the ATM simulator](docs/demo.webp)
 
 ## What it does
 
@@ -13,9 +11,8 @@ A bank ATM in JavaFX that talks to a Java Card applet. The PIN, the balance and 
 - Shows the balance and the last 10 transactions
 - Exports the transactions to a PDF
 
-| | |
-|---|---|
 | ![Welcome screen](docs/screenshots/welcome.png) | ![PIN screen](docs/screenshots/pin.png) |
+|---|---|
 | ![Menu](docs/screenshots/menu.png) | ![Deposit screen](docs/screenshots/deposit.png) |
 | ![Withdrawal screen](docs/screenshots/withdraw.png) | ![Balance screen](docs/screenshots/balance.png) |
 | ![Transaction summary](docs/screenshots/summary.png) | ![Access denied screen](docs/screenshots/access-denied.png) |
